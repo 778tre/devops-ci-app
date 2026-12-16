@@ -1,0 +1,19 @@
+---
+- name: Check Docker and SSH settings before release
+  ansible.builtin.shell: |
+    set -eu
+    systemctl is-active --quiet docker
+    systemctl is-active --quiet ssh
+    settings=$(sshd -T)
+    echo "$settings" | grep -qx 'port 2222'
+    echo "$settings" | grep -qx 'passwordauthentication no'
+    echo "$settings" | grep -qx 'permitrootlogin no'
+  changed_when: false
+
+- name: Verify Nginx routing and syntax
+  ansible.builtin.shell: |
+    set -eu
+    systemctl is-active --quiet nginx
+    nginx -t
+    grep -Fq 'proxy_pass http://127.0.0.1:{{ app_host_port | int }};' /etc/nginx/sites-enabled/devops-ci-app
+  changed_when: false
