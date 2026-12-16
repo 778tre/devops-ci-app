@@ -2,9 +2,21 @@
 - name: Configure and deploy devops VM
   hosts: vm
   become: true
+  vars:
+    release_only: "{{ lookup('env', 'GITHUB_ACTIONS') == 'true' }}"
+  gather_facts: false
+  pre_tasks:
+    - name: Gather host facts for initial provisioning
+      ansible.builtin.setup:
+      when: not (release_only | bool)
 
   roles:
-    - base
-    - ssh
-    - nginx
+    - role: base
+      when: not (release_only | bool)
+    - role: ssh
+      when: not (release_only | bool)
+    - role: nginx
+      when: not (release_only | bool)
+    - role: release_checks
+      when: release_only | bool
     - app
