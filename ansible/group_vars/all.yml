@@ -1,0 +1,6 @@
+---
+app_image: "ghcr.io/778tre/devops-ci-app"
+app_tag: "{{ lookup('env', 'GITHUB_SHA') | mandatory }}"
+app_container_name: "devops-ci-app"
+app_host_port: 5001
+app_internal_port: 5000
